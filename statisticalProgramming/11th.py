@@ -60,7 +60,7 @@ def t2():
     data = {
         "A": [54, 68, 61, 49, 72, 57, 65, 60, 75, 52, 63, 58, 70, 55, 66],
         "B": [64, 55, 76, 62, 69, 58, 72, 65, 53, 70, 61, 80, 59, 67, 64],
-        "C": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80]
+        "C": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80],
     }
 
     group_a = data["A"]
@@ -97,7 +97,7 @@ def t3():
     data = {
         "book": [54, 68, 61, 49, 72, 57, 65, 60, 75, 52, 63, 58, 70, 55, 66],
         "video": [64, 55, 76, 62, 69, 58, 72, 65, 53, 70, 61, 80, 59, 67, 64],
-        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80]
+        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80],
     }
     group_a = data["book"]
     group_b = data["video"]
@@ -151,11 +151,11 @@ def t4():
     data = {
         "book": [54, 68, 61, 49, 72, 57, 65, 60, 75, 52, 63, 58, 70, 55, 66],
         "video": [64, 55, 76, 62, 69, 58, 72, 65, 53, 70, 61, 80, 59, 67, 64],
-        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80]
+        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80],
     }
     df = pd.DataFrame({
         "score": np.concatenate([data["book"], data["video"], data["ai"]]),
-        "group": ["book"] * 15 + ["video"] * 15 + ["ai"] * 15
+        "group": ["book"] * 15 + ["video"] * 15 + ["ai"] * 15,
     })
 
     result = pairwise_tukeyhsd(endog=df['score'], groups=df['group'], alpha=0.05)
@@ -172,7 +172,7 @@ def t5():
     data = {
         "book": [54, 68, 61, 49, 72, 57, 65, 60, 75, 52, 63, 58, 70, 55, 66],
         "video": [64, 55, 76, 62, 69, 58, 72, 65, 53, 70, 61, 80, 59, 67, 64],
-        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80]
+        "ai": [75, 69, 88, 73, 81, 66, 79, 85, 71, 91, 77, 64, 83, 74, 80],
     }
 
     # 一元分散分析の実行
@@ -202,11 +202,158 @@ def t5():
 
     df = pd.DataFrame({
         "score": np.concatenate([data["book"], data["video"], data["ai"]]),
-        "group": ["book"] * 15 + ["video"] * 15 + ["ai"] * 15
+        "group": ["book"] * 15 + ["video"] * 15 + ["ai"] * 15,
     })
 
     result = pairwise_tukeyhsd(endog=df['score'], groups=df['group'], alpha=0.05)
     print(result)
 
 
-t5()
+# t5()
+
+def t6():
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    import scipy.stats as st
+
+    male = pd.Series([65, 69, 69, 66, 66, 51, 63, 46, 63, 73, 64, 61, 72, 59, 74])
+    female = pd.Series([54, 68, 68, 55, 55, 55, 56, 55, 52, 56])
+
+    t, p = st.ttest_ind(male, female, equal_var=True)
+    print('Student`s t-test')
+    print(f'p value = {p:.3f}')
+    print(f't value = {t:.2f}')
+
+    means = pd.Series({'male': male.mean(), 'female': female.mean()})
+    stds = pd.Series({'male': male.std(), 'female': female.std()})
+
+    ax = means.plot(
+        kind='bar',
+        yerr=stds,
+        capsize=5,
+        color=['steelblue', 'coral'],
+        rot=0,
+    )
+
+    # --- ここからワ冠（有意差ブラケット）の描画 ---
+    # エラーバーの頂点より少し上に線の高さを設定
+    y_max = (means + stds).max()
+    y = y_max + 3  # 横線の高さ
+    h = 1.5  # 縦線（ワ冠の足）の長さ
+
+    # [x1, x1, x2, x2], [y1, y2, y2, y1] の4点を結んでワ冠を描く
+    ax.plot([0, 0, 1, 1], [y, y + h, y + h, y], lw=1.5, color='black')
+
+    # p値に応じた記号の判定
+    if p < 0.01:
+        sig = '**'
+    elif p < 0.05:
+        sig = '*'
+    else:
+        sig = 'n.s.'
+
+    # 線の中央（x=0.5）に記号を配置
+    ax.text(
+        0.5,
+        y + h + 0.5,
+        f'{sig} (p={p:.3f})',
+        ha='center',
+        va='bottom',
+        fontsize=11,
+    )
+
+    # ワ冠が上の枠線にぶつからないようY軸の上限を広げる
+    ax.set_ylim(0, y + h + 10)
+    # ------------------------------------------
+
+    ax.set_ylabel('Value')
+    plt.tight_layout()
+    plt.show()
+
+
+# t6()
+
+
+def t7():
+    import matplotlib.pyplot as plt
+    import pandas as pd
+    import scipy.stats as st
+
+    male = pd.Series(
+        [65, 69, 69, 66, 66, 51, 63, 46, 63, 73, 64, 61, 72, 59, 74]
+    )
+    female = pd.Series([54, 68, 68, 55, 55, 55, 56, 55, 52, 56])
+
+    t, p = st.ttest_ind(male, female, equal_var=True)
+    print("Student's t-test")
+    print(f'p value = {p:.3f}')
+    print(f't value = {t:.2f}')
+
+    means = pd.Series({'Male': male.mean(), 'Female': female.mean()})
+    # 画像のエラーバーの長さに近い標準誤差(sem)を使用（標準偏差なら .std() に変更）
+    errs = pd.Series({'Male': male.sem(), 'Female': female.sem()})
+
+    fig, ax = plt.subplots(figsize=(5.5, 4.5))
+    means.plot(
+        kind='bar',
+        yerr=errs,
+        capsize=5,
+        width=0.75,
+        color=['blue', 'red'],
+        rot=0,
+        ax=ax,
+    )
+
+    # p値に応じた記号と右下テキストの判定
+    if p < 0.01:
+        sig = '**'
+        note = '** : p<0.01'
+    elif p < 0.05:
+        sig = '*'
+        note = '* : p<0.05'
+    else:
+        sig = 'n.s.'
+        note = f'n.s. (p={p:.3f})'
+
+    # --- ワ冠（有意差ブラケット）の描画 ---
+    y_max = (means + errs).max()
+    y = y_max + 2.5  # ワ冠の足の先端の高さ
+    h = 4.5  # 縦線の長さ
+
+    ax.plot([0, 0, 1, 1], [y, y + h, y + h, y], lw=2.5, color='black')
+
+    # ワ冠の上にはアスタリスクのみ配置
+    ax.text(
+        0.5,
+        y + h + 0.5,
+        sig,
+        ha='center',
+        va='bottom',
+        fontsize=15,
+        fontweight='bold',
+    )
+
+    # --- 右下に「* : p<0.05」などを表示 ---
+    # transform=ax.transAxes により、グラフ枠の右下(1.0, 0.0)を基準に配置
+    ax.text(
+        1.0,
+        -0.13,
+        note,
+        transform=ax.transAxes,
+        ha='right',
+        va='top',
+        fontsize=12,
+        fontweight='bold',
+    )
+
+    # 軸とフォントの調整
+    ax.set_ylim(0, 80)
+    ax.set_ylabel('Weight(kg)', fontsize=12, fontweight='bold')
+    ax.tick_params(axis='x', labelsize=12)
+    for label in ax.get_xticklabels():
+        label.set_fontweight('bold')
+
+    plt.tight_layout()
+    plt.show()
+
+t7()
